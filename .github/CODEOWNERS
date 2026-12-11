@@ -8,7 +8,7 @@
 /api/                    @yannrkt
 
 # Rôle 2 — Worker
-/worker/                 @LOGIN_WORKER
+/worker/                 @Juliuscix
 
 # Rôle 3 — Plateforme
 /infra/                  @LOGIN_INFRA
@@ -20,6 +20,6 @@
 /observability/          @LOGIN_OPS
 
 # Fichiers communs : toute l'équipe
-/docs/                   @yannrkt @LOGIN_WORKER @LOGIN_INFRA @LOGIN_OPS
-/tests/                  @yannrkt @LOGIN_WORKER @LOGIN_INFRA @LOGIN_OPS
-/RENDU.md                @yannrkt @LOGIN_WORKER @LOGIN_INFRA @LOGIN_OPS
+/docs/                   @yannrkt @Juliuscix @LOGIN_INFRA @LOGIN_OPS
+/tests/                  @yannrkt @Juliuscix @LOGIN_INFRA @LOGIN_OPS
+/RENDU.md                @yannrkt @Juliuscix @LOGIN_INFRA @LOGIN_OPS
