@@ -2,6 +2,7 @@
 
 # --- Stage 1 : installation des dépendances dans un venv ---
 FROM python:3.12.16-slim-trixie AS builder
+WORKDIR /build
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 COPY requirements.txt .
