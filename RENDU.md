@@ -8,23 +8,38 @@
 
 ---
 
-## 1. Rôle API — @…
+## 1. Rôle API — @yannrkt
 
 **Q1.** Pourquoi `POST /upload` renvoie-t-il `202 Accepted` et pas `200 OK` ? Que doit faire le client ensuite ?
 
-> …
+> Le traitement du fichier est asynchrone. Le code HTTP 202 indique que
+> la demande est acceptee, mais que le traitement n'est pas termine.
+> Le client recupere le job_id et interroge GET /status/<job_id>
+> jusqu'a obtenir le statut final DONE ou FAILED.
 
 **Q2.** Dans quel ordre l'API écrit-elle dans S3, DynamoDB et SQS ? Que se passerait-il si on envoyait le message SQS **avant** d'écrire `PENDING` ?
 
-> …
+> L'API stocke le fichier dans S3, cree une entree PENDING dans
+> DynamoDB, puis publie le message dans SQS.
+> Si le message etait publie avant PENDING, le worker pourrait traiter
+> le fichier avant la creation de son statut. L'API pourrait ensuite
+> ecraser le resultat DONE par PENDING : c'est une condition de concurrence.
 
 **Q3.** Comment l'API obtient-elle ses identifiants AWS en compose, puis en Swarm ? Pourquoi garder un « repli » sur les variables d'environnement ?
 
-> …
+> En Compose, les identifiants AWS sont fournis par les variables
+> d'environnement. En Swarm, l'API privilegie la lecture des fichiers
+> secrets dans /run/secrets. Le repli sur les variables d'environnement
+> permet de conserver la compatibilite avec Compose et les tests locaux,
+> sans inscrire les identifiants directement dans le code.
 
 **Q4.** Comparez `docker history` de votre image avant / après le multi-stage. Qu'est-ce qui a disparu de l'image finale, et pourquoi la taille ne baisse-t-elle pas autant qu'espéré ?
 
-> …
+> Le build multi-stage elimine de l'image finale les outils de compilation,
+> les paquets de developpement de l'image complete et le cache pip.
+> La taille du contenu passe de 463 Mo a 68,7 Mo, soit -85,2 %.
+> L'image conserve Python et les dependances necessaires, notamment boto3
+> et botocore. Le script d'evaluation mesure une taille de 195 Mo.
 
 ## 2. Rôle Worker — @…
 
