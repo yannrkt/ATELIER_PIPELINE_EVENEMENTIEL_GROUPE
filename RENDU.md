@@ -41,23 +41,29 @@
 > L'image conserve Python et les dependances necessaires, notamment boto3
 > et botocore. Le script d'evaluation mesure une taille de 195 Mo.
 
-## 2. Rôle Worker — @…
+## 2. Rôle Worker — @Juliuscix
 
 **Q1.** Que se passe-t-il si le worker plante **entre** `receive_message` et `delete_message` ? Le fichier est-il perdu ? Peut-il être traité deux fois ?
 
-> …
+> Rien n'est perdu : le fichier reste dans S3 et le message reste dans SQS, simplement invisible pendant le *visibility timeout*. À l'expiration, SQS le relivre à un worker. Il peut donc être traité **deux fois** (livraison « au moins une fois »). Ce n'est pas grave ici car le traitement est **idempotent** : même fichier ⇒ mêmes stats et même SHA-256, et `put_item` sur le même `job_id` écrase simplement l'item.
 
 **Q2.** Quelle différence faites-vous entre une erreur « définitive » (→ `FAILED`) et une erreur « passagère » (→ retry puis DLQ) ? Donnez un exemple de chaque.
 
-> …
+> Une erreur **définitive** ne se corrigera pas en réessayant : on écrit `status=FAILED` avec `error` et on supprime le message. Exemple : fichier absent de S3 (`NoSuchKey` ⇒ `PermanentError`). Une erreur **passagère** ou inconnue peut réussir plus tard : on remet la visibilité à 0 pour un nouvel essai, et après `maxReceiveCount=3` réceptions SQS l'envoie en DLQ. Exemple : Floci/DynamoDB momentanément injoignable, ou message JSON illisible (mis de côté en DLQ pour examen). Dans tous les cas le worker ne plante pas (`try/except` dans `handle()`).
 
 **Q3.** Pourquoi un long polling (`WaitTimeSeconds=10`) plutôt qu'une boucle `receive_message` + `sleep(1)` ?
 
-> …
+> Avec le long polling, SQS garde la requête ouverte jusqu'à 10 s et répond **dès qu'un message arrive** : latence quasi nulle, et beaucoup moins d'appels à vide (1 appel / 10 s au lieu de 1 / s quand la queue est vide, donc moins de CPU, de réseau et, sur un vrai AWS, de facturation). La boucle `sleep(1)` ajoute jusqu'à 1 s de latence et martèle l'API pour rien. Avec un `WaitTimeSeconds` de 10 s, l'arrêt sur `SIGTERM` reste sous 15 s.
 
 **Q4.** Avec 2 replicas du worker en Swarm, comment SQS évite-t-il qu'un même message soit traité par les deux en même temps ? Montrez-le avec une requête PromQL.
 
-> …
+> Quand un replica reçoit un message, SQS le rend **invisible** aux autres consommateurs pendant le *visibility timeout* : l'autre replica reçoit donc d'autres messages. Les jobs se répartissent entre les replicas, et la somme correspond au nombre d'uploads :
+>
+> ```promql
+> sum by (instance) (rate(jobs_processed_total[1m]))
+> ```
+>
+> Sous `./scripts/load.sh 200 8`, on voit deux courbes (une par replica `tasks.worker`), et `sum(increase(jobs_processed_total[5m]))` ≈ `sum(increase(uploads_total[5m]))` : aucun job n'est compté en double.
 
 ## 3. Rôle Plateforme — @…
 
