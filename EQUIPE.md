@@ -1,12 +1,14 @@
 # 👥 Équipe
 
-**Nom de l'équipe** : <nom de l'équipe>
+**Nom de l'équipe** : Groupe BG
 
-**Dépôt** : https://github.com/<owner>/<repo>
+
+
+**Dépôt** : https://github.com/yannrkt/ATELIER_PIPELINE_EVENEMENTIEL_GROUPE
 
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
-| @LOGIN_API | API | <nom prénom> |
+| @yannrkt | API | Yann Boultache |
 | @LOGIN_WORKER | Worker | <nom prénom> |
 | @LOGIN_INFRA | Plateforme | <nom prénom> |
 | @LOGIN_OPS | CI & Ops | <nom prénom> |
