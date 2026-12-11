@@ -9,7 +9,7 @@
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
 | @yannrkt | API | Yann Boultache |
-| @LOGIN_WORKER | Worker | <nom prénom> |
+| @Juliuscix | Worker | Jules Coiffier |
 | @LOGIN_INFRA | Plateforme | <nom prénom> |
 | @LOGIN_OPS | CI & Ops | <nom prénom> |
 
